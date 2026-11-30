@@ -3,9 +3,23 @@
 #include <QVBoxLayout>
 #include <QPushButton>
 #include <QLabel>
+#include <QNetworkAccessManager>
+#include <QNetworkRequest>
+#include <QNetworkReply>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray> 
+#include <QUrlQuery>
 
 MainWindow::MainWindow() {
     m_currentCategory = "Все";
+	
+    m_tcpSocket = new QTcpSocket(this);
+    m_tcpSocket->connectToHost("127.0.0.1", 9999);
+ 
+    connect(m_tcpSocket, &QTcpSocket::connected, []() {
+        qDebug() << "Успешно подключено";
+    });
 
     const QSize colSize(280, 400);
     const QSize btnSize(120, 30);
@@ -78,19 +92,18 @@ MainWindow::MainWindow() {
     show();
 }
 
-void MainWindow::selectCategory(QString category) {
-    m_currentCategory = category;
-    updateList();
-}
-
 void MainWindow::updateList() {
     m_listWidget->clear();
     m_detailsEdit->clear();
+
     m_currentRecipes = m_manager.findRecipes(m_searchEdit->text(), m_currentCategory);
-    for (int i = 0; i < m_currentRecipes.size(); i++) {
-        m_listWidget->addItem(m_currentRecipes[i].name);
+    
+    for (const auto& r : m_currentRecipes) {
+        m_listWidget->addItem(r.name);
     }
 }
+
+
 
 void MainWindow::updateMenuTable() {
     for (int i = 0; i < 7; i++) {
@@ -100,19 +113,49 @@ void MainWindow::updateMenuTable() {
 }
 
 void MainWindow::showRecipe() {
+    QListWidgetItem *currentItem = m_listWidget->currentItem();
+    if (!currentItem) return;
+    
+    QString recipeName = currentItem->text();
+
+    if (m_tcpSocket && m_tcpSocket->state() == QAbstractSocket::ConnectedState) {
+        m_tcpSocket->write(QString("Выбран рецепт: %1").arg(recipeName).toUtf8());
+        m_tcpSocket->flush();
+    }
+
     int row = m_listWidget->currentRow();
-    if (row < 0) return;
+    if (row < 0 || row >= m_currentRecipes.size()) return;
     Recipe r = m_currentRecipes[row];
-    m_detailsEdit->setText("Название: " + r.name + "\n\n" +
+
+    // Показываем на экране ваше родное описание рецепта
+    QString localDetails = "Название: " + r.name + "\n\n" +
                            "Категория: " + r.category + "\n\n" +
                            "Ингредиенты:\n" + r.ingredients + "\n\n" +
-                           "Как готовить:\n" + r.text);
+                           "Как готовить:\n" + r.text;
+    m_detailsEdit->setText(localDetails);
+}
+
+void MainWindow::selectCategory(QString category) {
+    m_currentCategory = category;
+    
+    if (m_tcpSocket && m_tcpSocket->state() == QAbstractSocket::ConnectedState) {
+        m_tcpSocket->write(QString("Нажата категория: %1").arg(category).toUtf8());
+        m_tcpSocket->flush();
+    }
+    
+    updateList();
 }
 
 void MainWindow::addToWeek() {
     int recipeRow = m_listWidget->currentRow();
     int dayRow = m_menuTable->currentRow();
     if (recipeRow < 0 || dayRow < 0) return;
+    
+    if (m_tcpSocket && m_tcpSocket->state() == QAbstractSocket::ConnectedState) {
+        m_tcpSocket->write(QString("Нажата кнопка 'В меню' для строки %1").arg(dayRow + 1).toUtf8());
+        m_tcpSocket->flush();
+    }
+    
     m_manager.setDayMeal(dayRow, m_currentRecipes[recipeRow].name);
     updateMenuTable();
 }
@@ -120,7 +163,15 @@ void MainWindow::addToWeek() {
 void MainWindow::clearDay() {
     int row = m_menuTable->currentRow();
     if (row >= 0) {
+        if (m_tcpSocket && m_tcpSocket->state() == QAbstractSocket::ConnectedState) {
+            m_tcpSocket->write(QString("Нажата кнопка 'Очистить день' для строки %1").arg(row + 1).toUtf8());
+            m_tcpSocket->flush();
+        }
+        
         m_manager.setDayMeal(row, "Не выбрано");
         updateMenuTable();
     }
 }
+
+
+

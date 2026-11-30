@@ -3,6 +3,7 @@
 #include <QLineEdit>
 #include <QTextEdit>
 #include <QTableWidget>
+#include <QTcpSocket>
 #include "recipemanager.hpp"
 
 class MainWindow : public QWidget {
@@ -24,6 +25,7 @@ private:
     RecipeManager m_manager;
     QVector<Recipe> m_currentRecipes;
     QString m_currentCategory;
+    QTcpSocket *m_tcpSocket;
 
     QLineEdit *m_searchEdit;
     QListWidget *m_listWidget;

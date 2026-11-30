@@ -52,10 +52,10 @@ void Server::receiveMessage() {
     
     if (client) {
         QByteArray data = client->readAll();
+        QString message = QString::fromUtf8(data);
         
-        QString message = QString::fromLocal8Bit(data);
-        qDebug() << "Received message from client:" << message;
-        
-        client->flush();
+        qDebug() << message;
     }
 }
+
+
