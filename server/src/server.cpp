@@ -1,5 +1,8 @@
 #include "server.hpp"
 #include <QDebug>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
 
 Server::Server() {}
 
@@ -25,7 +28,7 @@ void Server::newClientConnected() {
     auto client = nextPendingConnection();
     
     if (client->state() == QAbstractSocket::ConnectedState) {
-        qDebug() << "New connection! Socket descriptor:" << client->socketDescriptor();
+        qDebug() << "New connection";
         
         mActiveClients.insert(client->socketDescriptor(), client);
         
@@ -42,7 +45,7 @@ void Server::clientStateChanged() {
     if (client) {
         int descriptor = client->socketDescriptor();
         mActiveClients.remove(descriptor);
-        qDebug() << "Client connection closed. Socket descriptor:" << descriptor;
+        qDebug() << "Client connection closed";
         client->deleteLater();
     }
 }

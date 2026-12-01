@@ -7,65 +7,71 @@
 #include <QJsonArray>
 #include <QTextStream>
 #include <QUrl>
-#include <QUrlQuery>
 #include <algorithm>
 
 int main(int argc, char** argv)
 {
-    QCoreApplication app(argc, argv);
-    QStringList args = app.arguments();
+    QCoreApplication a(argc, argv);
 
-    QString recipe_name{};
-    QString api_url = "http://themealdb.com";
+    QStringList args = a.arguments();
 
-    std::for_each(args.begin(), args.end(), [&recipe_name](const QString& arg)
+    QString name{};
+    QString api_url{"https://www.themealdb.com/api/json/v1/1/search.php?s=%1"};
+    std::for_each(args.begin(), args.end(), [&name](const QString& arg)
     {
         QStringList arg_s = arg.split("=");
-        if (arg_s.at(0) == QString("--recipe")) {
-            recipe_name = arg_s.at(1);
-        }
+        if (arg_s.at(0) == "--recipe" && arg_s.size() > 1)
+            name = arg_s.at(1);
     });
 
-    if (recipe_name.isEmpty()) {
-        qCritical() << "Parametr --recipe= must be not empty!";
+    if (name.isEmpty())
+    {
+        qCritical() << "Parameter --recipe= must be not empty!";
         return 1;
     }
 
-    QUrl url(api_url);
-    QUrlQuery query;
-    query.addQueryItem("s", recipe_name);
-    url.setQuery(query);
-
+    api_url = api_url.arg(name);
     QNetworkAccessManager* net_manager = new QNetworkAccessManager();
-    QNetworkRequest req(url);
+    QNetworkRequest req{QUrl(api_url)};
 
     net_manager->get(req);
 
     QObject::connect(net_manager, &QNetworkAccessManager::finished, [](QNetworkReply* rep)
     {
-        if (rep->error()) {
-            qWarning() << "Error in response! : " << rep->errorString();
-            QCoreApplication::exit(1);
-            return;
+        if (rep->error())
+        {
+            qWarning() << "Error in response: " << rep->errorString();
+            return 1;
         }
 
         QTextStream out(stdout, QIODevice::WriteOnly);
-
         QJsonDocument doc = QJsonDocument::fromJson(rep->readAll());
         QJsonObject obj = doc.object();
+        QJsonArray meals = obj.value("meals").toArray();
 
-        out << QString::fromUtf8(doc.toJson(QJsonDocument::Indented)) << "\n";
+        if (meals.isEmpty())
+        {
+            out << "Recipe not found!\n";
+        }
+        else
+        {
+            QJsonObject meal = meals.at(0).toObject();
+            QString recipe_name = meal.value("strMeal").toString();
+            QString category = meal.value("strCategory").toString();
+            QString area = meal.value("strArea").toString();
+            QString instructions = meal.value("strInstructions").toString();
 
-        if (obj.contains("meals") && obj["meals"].isArray()) {
-            QJsonArray mealsArray = obj["meals"].toArray();
-            if (!mealsArray.isEmpty()) {
-                QJsonObject mealObj = mealsArray.at(0).toObject();
-                QString instructions = mealObj.value("strInstructions").toString();
-            }
+            out << "Recipe name: " << recipe_name << "\n";
+            out << "Category: " << category << "\n";
+            out << "Area: " << area << "\n";
+            out << "Instructions: " << instructions << "\n";
         }
 
-        QCoreApplication::exit(0);
+        rep->deleteLater();
+
+        QCoreApplication::exit();
+        return 0;
     });
 
-    return app.exec();
+    return a.exec();
 }

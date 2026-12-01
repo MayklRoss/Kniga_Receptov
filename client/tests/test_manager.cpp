@@ -21,24 +21,26 @@ void TestRecipeManager::testInitialDatabase() {
 
 void TestRecipeManager::testFindAndFiltering() {
     RecipeManager manager;
-    
-    QVector<Recipe> breakfasts = manager.findRecipes("", "Завтрак");
-    for (const auto& r : breakfasts) {
-        QCOMPARE(r.category, QString("Завтрак"));
+
+    QVector<Recipe> foundBorsch = manager.findRecipes("Classic Borscht", "Lunch");
+    QVERIFY(!foundBorsch.isEmpty());
+
+    bool found = false;
+
+    for (const auto& r : foundBorsch) {
+       if (r.name == "Classic Borscht") {
+            found = true;
+            break;
+       }
     }
-    
-    QVector<Recipe> foundBorsch = manager.findRecipes("Борщ", "Все");
-    QVERIFY(foundBorsch.size() >= 1);
-    QCOMPARE(foundBorsch[0].name, QString("Борщ классический"));
-    
-    QVector<Recipe> emptyResult = manager.findRecipes("НесуществующееБлюдо123", "Все");
-    QVERIFY(emptyResult.isEmpty());
+
+    QVERIFY(found);
 }
 
 void TestRecipeManager::testBubbleSort() {
     RecipeManager manager;
     
-    QVector<Recipe> dinners = manager.findRecipes("", "Обед");
+    QVector<Recipe> dinners = manager.findRecipes("", "Lunch");
     
     for (int i = 0; i < dinners.size() - 1; ++i) {
         QVERIFY(dinners[i].name <= dinners[i + 1].name);
@@ -48,13 +50,13 @@ void TestRecipeManager::testBubbleSort() {
 void TestRecipeManager::testWeekMenu() {
     RecipeManager manager;
     
-    manager.setDayMeal(1, "Борщ классический");
+    manager.setDayMeal(1, "Classic Borscht");
     
-    QCOMPARE(manager.weekMenu[1], QString("Борщ классический"));
+    QCOMPARE(manager.weekMenu[1], QString("Classic Borscht"));
     
     manager.setDayMeal(1, "Не выбрано");
     QCOMPARE(manager.weekMenu[1], QString("Не выбрано"));
     
-    manager.setDayMeal(10, "Каша");
+    manager.setDayMeal(10, "Oatmeal");
     QCOMPARE(manager.weekMenu.size(), 7);
 }

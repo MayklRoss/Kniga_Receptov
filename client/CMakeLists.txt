@@ -1,4 +1,4 @@
-project(RecipeClient)
+project(RecipeClient LANGUAGES CXX)
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
