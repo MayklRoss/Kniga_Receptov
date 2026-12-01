@@ -16,18 +16,15 @@
 
 ```bash
 #1. Перейдите в папку с вашим проектом на Windows
-cd C:\Users\Ваше_Имя\Projects\RecipeApp
+cd <адрес расположения вашей папки с проектом>
 
 #2. Запустите контейнер с монтированием текущей папки
-docker run -it --rm -v "%cd%:/home/ubuntu/RecipeApp" --name recipe_env <название-контейнера>:latest bash
+docker run -it --rm --name <любое название> -v "%cd%:/app" -w /app -e DISPLAY=host.docker.internal:0.0 <название контейнера> bash
 
-#3. Перейдите в привязанную папку
-cd /home/ubuntu/RecipeProject
-
-#4. Создание каталога сборки
+#3. Создание каталога сборки
 cmake -B build
 
-#5. Компиляция проекта
+#4. Компиляция проекта
 cmake --build build
 ```
 ---
@@ -40,8 +37,7 @@ cmake --build build
    ```bash
    ./build/server/RecipeServer
    ```
-   * Для работы сервера в фоне поставьте в конце команды &, чтобы запустить тесты и клиента в одном окне. Для выключения пропишите команду pkill RecipeServer
-
+   
 2. **Запуск модульных Unit-тестов:**
    ```bash
    ./build/client/tests/RecipeTests
@@ -52,7 +48,6 @@ cmake --build build
    ./build/client/RecipeClient
    ```
    *Инициализация графического интерфейса пользователя (требуется запущенный X-сервер на хост-машине).*
-
 ---
 
 
