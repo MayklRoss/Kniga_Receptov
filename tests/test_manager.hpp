@@ -4,13 +4,16 @@ class TestRecipeManager : public QObject {
     Q_OBJECT
 
 private slots:
-    void initTestCase();   
-    void cleanupTestCase(); 
-    void init();            
-    void cleanup();       
+    void initTestCase();
+    void init();
 
     void testInitialDatabase();  
     void testFindAndFiltering(); 
     void testBubbleSort();       
-    void testWeekMenu();        
+    void testWeekMenu(); 
+
+    void cleanupTestCase();             
+    void cleanup();       
+
+          
 };
