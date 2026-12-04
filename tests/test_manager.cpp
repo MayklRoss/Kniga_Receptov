@@ -41,12 +41,11 @@ void TestRecipeManager::testFindAndFiltering() {
     QVERIFY(found);
 }
 
-void TestRecipeManager::testBubbleSort() {
-    RecipeManager manager;
-    
-    QVector<Recipe> dinners = manager.findRecipes("", "Обед");
-    
-    for (int i = 0; i < dinners.size() - 1; ++i) {
+void TestRecipeManager::testBubbleSort()
+{
+    QVector<Recipe> dinners = manager.findRecipes("", "Ужин");
+
+    for (int i = 0; i < dinners.size() - 1; i++) {
         QVERIFY(dinners[i].name <= dinners[i + 1].name);
     }
 }
