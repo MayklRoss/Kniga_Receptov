@@ -24,8 +24,7 @@ RecipeManager::RecipeManager() {
 
     addRecipe("Торт", "Десерт", "Мука, сахар, яйца, сливочное масло, сливки, шоколад", "Испечь бисквитные коржи из яиц, сахара и муки. Взбить сливки с сахаром для крема. Промазать коржи кремом, украсить тёртым шоколадом и убрать в холодильник.");
 
-    addRecipe("Кекс", "Десерт", "Мука, сливочное масло, сахар, яйца, разрыхлитель, изюм или ягоды",
-              "Смешать размягчённое сливочное масло с сахаром и яйцами. Добавить муку и разрыхлитель, затем замесить тесто. Добавить изюм, разложить тесто по формочкам и выпекать 25 минут при температуре 180 °C.");
+    addRecipe("Кекс", "Десерт", "Мука, сливочное масло, сахар, яйца, разрыхлитель, изюм или ягоды", "Смешать размягчённое сливочное масло с сахаром и яйцами. Добавить муку и разрыхлитель, затем замесить тесто. Добавить изюм, разложить тесто по формочкам и выпекать 25 минут при температуре 180 °C.");
 
     addRecipe("Запечённый лосось", "Ужин", "Филе лосося, лимон, оливковое масло, чеснок, розмарин, соль", "Выложить филе лосося на фольгу. Сбрызнуть оливковым маслом и лимонным соком. Посыпать измельчённым чесноком, розмарином и солью. Запекать при температуре 200 °C в течение 12–15 минут.");
 
@@ -41,18 +40,18 @@ void RecipeManager::addRecipe(QString name, QString category, QString ingredient
     recipes.append(r);
 }
 
-QVector<Recipe> RecipeManager::findRecipes(QString searchText, QString category) {
+QVector<Recipe> RecipeManager::findRecipes(QString searchText, QString category)
+{
     QVector<Recipe> result;
-    for (int i = 0; i < recipes.size(); i++) {
-        bool okCategory = (category == "Все" || recipes[i].category == category);
-        bool okText = searchText.isEmpty() ||
-                      recipes[i].name.contains(searchText, Qt::CaseInsensitive) ||
-                      recipes[i].ingredients.contains(searchText, Qt::CaseInsensitive);
-
-        if (okCategory && okText) {
-            result.append(recipes[i]);
+    for (const Recipe& recipe : recipes) {
+        if ((category == "Все" || recipe.category == category) &&
+            (searchText.isEmpty() || recipe.name.contains(searchText) || recipe.ingredients.contains(searchText))) { 
+            result.append(recipe);
         }
     }
+
+    return result;
+}
     for (int i = 0; i < result.size() - 1; i++) {
         for (int j = 0; j < result.size() - i - 1; j++) {
             if (result[j].name > result[j + 1].name) {
