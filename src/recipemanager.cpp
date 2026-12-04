@@ -51,7 +51,7 @@ QVector<Recipe> RecipeManager::findRecipes(QString searchText, QString category)
     }
 
     return result;
-}
+    
     for (int i = 0; i < result.size() - 1; i++) {
         for (int j = 0; j < result.size() - i - 1; j++) {
             if (result[j].name > result[j + 1].name) {
