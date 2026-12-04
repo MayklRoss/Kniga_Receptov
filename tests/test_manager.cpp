@@ -42,6 +42,7 @@ void TestRecipeManager::testFindAndFiltering() {
 
 void TestRecipeManager::testBubbleSort()
 {
+    RecipeManager manager;
     QVector<Recipe> dinners = manager.findRecipes("", "Ужин");
 
     for (int i = 0; i < dinners.size() - 1; i++) {
