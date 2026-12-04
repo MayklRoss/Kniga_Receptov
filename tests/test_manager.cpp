@@ -3,9 +3,8 @@
 #include <QtTest/QtTest>
 
 void TestRecipeManager::initTestCase() {}
-void TestRecipeManager::cleanupTestCase() {}
+
 void TestRecipeManager::init() {}
-void TestRecipeManager::cleanup() {}
 
 void TestRecipeManager::testInitialDatabase() {
     RecipeManager manager;
@@ -63,3 +62,7 @@ void TestRecipeManager::testWeekMenu() {
     manager.setDayMeal(10, "Овсяная каша");
     QCOMPARE(manager.weekMenu.size(), 7);
 }
+
+void TestRecipeManager::cleanupTestCase() {}
+
+void TestRecipeManager::cleanup() {}
